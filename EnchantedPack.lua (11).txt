@@ -1,0 +1,383 @@
+--[[
+    Enchanted Texture Pack
+    loadstring(game:HttpGet("YOUR_RAW_GITHUB_LINK"))()
+    Needs an executor with: writefile, isfile, makefolder, isfolder, getcustomasset
+]]
+
+print("[Enchanted] starting...")
+
+-- on-screen log (so you don't need the console)
+local logLines = {}
+local logLabel
+pcall(function()
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "EnchantedLog"
+    sg.ResetOnSpawn = false
+    sg.DisplayOrder = 999999
+    local parent = (gethui and gethui()) or game:GetService("CoreGui")
+    if not pcall(function() sg.Parent = parent end) then
+        sg.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    end
+    logLabel = Instance.new("TextLabel")
+    logLabel.Size = UDim2.new(0.5, 0, 0.45, 0)
+    logLabel.Position = UDim2.new(0.25, 0, 0.05, 0)
+    logLabel.BackgroundColor3 = Color3.new(0, 0, 0)
+    logLabel.BackgroundTransparency = 0.25
+    logLabel.TextColor3 = Color3.new(1, 1, 1)
+    logLabel.TextScaled = true
+    logLabel.TextWrapped = true
+    logLabel.TextXAlignment = Enum.TextXAlignment.Left
+    logLabel.TextYAlignment = Enum.TextYAlignment.Top
+    logLabel.Font = Enum.Font.Code
+    logLabel.Text = "Enchanted starting..."
+    logLabel.Parent = sg
+    task.delay(25, function() sg:Destroy() end)
+end)
+local function log(msg)
+    print("[Enchanted] " .. msg)
+    table.insert(logLines, msg)
+    while #logLines > 10 do table.remove(logLines, 1) end
+    if logLabel then logLabel.Text = table.concat(logLines, "\n") end
+end
+
+local RULES = {
+    -- Loading Screen
+    { name = "Loading Screen 01", ids = { 13854780042 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/enchantedload2.png" },
+    { name = "Loading Screen 02", ids = { 13854780213 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/enchantedload1.png" },
+    { name = "Enchanted Loading Screen WM", ids = { 85313933907097 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/ChatGPT_Image_Aug_8_2026_10_20_33_PM.png" },
+    { name = "Loading Screen Model", ids = { 133917828562858, 121503061771505 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/1-removebg-preview.png" },
+    -- Misc
+    { name = "Remove Hud", ids = { 13188153054 }, mode = "id", enabled = true },
+    { name = "Cinzel Font", ids = { 12187323909, 12187320363, 12187354260, 12187342816, 12187280273, 12187303601, 12187262242, 12187288714, 12187341500, 12187271237, 12187341020 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/kp-texturepack/main/Cinzel-VariableFont_wght.ttf" },
+    -- Enchanted Sky
+    { name = "SkyBk", ids = { 2108482005, 14147881792, 135908632589654, 84214501374682, 10196550937, 12261809766 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/bk.png" },
+    { name = "SkyDn", ids = { 2108545280, 10196550667, 14147882149, 103020541883227, 89972436184102, 12261813110 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/dn.png" },
+    { name = "SkyUp", ids = { 14147881297, 72960281658487, 92138082970751, 2108482676, 10196567794, 12261813678 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/up.png" },
+    { name = "SkyFt", ids = { 14147882761, 12261809766, 135908632589654, 84214501374682, 10196550367, 2108482231 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/ft.png" },
+    { name = "SkyLf", ids = { 14147883091, 135908632589654, 84214501374682, 2108482395, 12261809766, 10196550128 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/lf.png" },
+    { name = "SkyRt", ids = { 14147882405, 135908632589654, 84214501374682, 2108482542, 12261809766, 10196549902 }, mode = "cdn", enabled = false, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/rt.png" },
+    -- Sounds
+    { name = "Enchanted Kill Sound", ids = { 16530229616, 16530229541, 16530229695 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/Anime-girl-2026-08-08-17-52-%5Bemphasis%5D-%5Bmoaning%5D-enCHANted.mp3" },
+    { name = "Round Win Sound", ids = { 16810041280 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/roundwinenchanted.mp3" },
+    { name = "Slide Sound", ids = { 16737738420 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/a0da74356c005f9f45101061a06a1c82-%5BAudioTrimmer.com%5D-%5BAudioTrimmer.com%5D%20(1).mp3" },
+    { name = "Double Jump Sound", ids = { 16770456156 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/Amethyst_break1.ogg-%5BAudioTrimmer.com%5D%20(1).mp3" },
+    { name = "Weapon Switch Sound", ids = { 13158734943, 13158735106, 13158735037 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/wpnswitch.mp3" },
+    { name = "Click UI Sound", ids = { 177266782 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/clickuienchanted.mp3" },
+    { name = "Round Loss Sound", ids = { 17016581922 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/roundlossenchanted.mp3" },
+    { name = "Matchpoint Sound", ids = { 17026600996 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/matchpointenchanted.mp3" },
+    { name = "Sudden Death Sound", ids = { 17467242617 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/suddendeathenchanted.mp3" },
+    { name = "Lobby Music", ids = { 17697682466, 17733314783, 120824068504773, 114306049661290 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/pinkpantheress%20-%20Just%20For%20Me%20(Lyrics)%20%5Bfi_satic-bE%5D.mp3" },
+    -- Images
+    { name = "Fire DMG Indicator", ids = { 13853836511 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/kpdmgindicator.png" },
+    { name = "Arena Textures", ids = { 7658055825 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/hectorshabaana-stack/EnchantedDark/main/zen_texture-1.png" },
+    { name = "Weapon Background", ids = { 13220167337, 13220167472, 13188242420 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/weaponbackground.png" },
+    { name = "Level Icon", ids = { 81461991645938 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/enchantedlevel.png" },
+    { name = "Streak Icon", ids = { 17175092502, 17094014569 }, mode = "cdn", enabled = true, url = "https://raw.githubusercontent.com/slappy64/hcirrychan/main/kpdmgindicator.png" },
+}
+
+------------------------------------------------------------------------
+-- Setup
+------------------------------------------------------------------------
+local HttpService = game:GetService("HttpService")
+local FOLDER = "Enchanted"
+
+local getasset = getcustomasset or getsynasset
+if not (getasset and writefile and isfile) then
+    log("ERROR: executor missing getcustomasset/writefile/isfile")
+    return
+end
+log("executor functions OK")
+if makefolder and isfolder and not isfolder(FOLDER) then makefolder(FOLDER) end
+
+local cache = {}
+local function fetch(url)
+    log("downloading texture...")
+    if cache[url] ~= nil then return cache[url] end
+    local fname = FOLDER .. "/" .. url:gsub("^https?://", ""):gsub("[^%w%.%-_]", "_")
+    local ok = isfile(fname)
+    if not ok then
+        local s, data = pcall(game.HttpGet, game, url)
+        if s and data and #data > 100 and not data:find("404: Not Found") then
+            writefile(fname, data)
+            ok = true
+        else
+            log("ERROR: download failed: " .. url:match("[^/]+$"))
+        end
+    end
+    local asset = false
+    if ok then
+        local s, a = pcall(getasset, fname)
+        if s then asset = a; log("texture loaded OK") else log("ERROR getcustomasset: " .. tostring(a)) end
+    end
+    cache[url] = asset
+    return asset
+end
+
+------------------------------------------------------------------------
+-- Build ID -> replacement map (fonts handled separately)
+------------------------------------------------------------------------
+local MAP = {}           -- [idString] = new content ("" = remove)
+local fontRegularUrl, fontBoldUrl
+
+for _, rule in ipairs(RULES) do
+    if rule.enabled then
+        local url = rule.url
+        if url and (url:lower():match("%.otf$") or url:lower():match("%.ttf$")) then
+            if url:find("Bold") then fontBoldUrl = url else fontRegularUrl = url end
+        else
+            local new
+            if rule.mode == "id" or not url then
+                new = ""
+            else
+                new = fetch(url)
+            end
+            if new then
+                for _, id in ipairs(rule.ids) do
+                    MAP[string.format("%.0f", id)] = new
+                end
+            end
+        end
+    end
+end
+
+------------------------------------------------------------------------
+-- Fonts
+------------------------------------------------------------------------
+local FONT_FAMILY
+if fontRegularUrl or fontBoldUrl then
+    local reg = fontRegularUrl and fetch(fontRegularUrl)
+    local bold = fontBoldUrl and fetch(fontBoldUrl)
+    reg = reg or bold; bold = bold or reg
+    if reg then
+        local json = HttpService:JSONEncode({
+            name = "MinecraftPack",
+            faces = {
+                { name = "Regular", weight = 400, style = "normal", assetId = reg },
+                { name = "Bold",    weight = 700, style = "normal", assetId = bold },
+            },
+        })
+        local path = FOLDER .. "/MinecraftPack.json"
+        writefile(path, json)
+        local s, a = pcall(getasset, path)
+        if s then FONT_FAMILY = a end
+    end
+end
+
+local function swapFont(obj)
+    if not FONT_FAMILY then return end
+    local ok, face = pcall(function() return obj.FontFace end)
+    if not ok or not face then return end
+    if face.Family == FONT_FAMILY then return end
+    if not face.Family:lower():find("rubik") then return end
+    local w = face.Weight.Value
+    local bold = (w >= 600) or face.Style == Enum.FontStyle.Italic
+    pcall(function()
+        obj.FontFace = Font.new(FONT_FAMILY, bold and Enum.FontWeight.Bold or Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+    end)
+end
+
+------------------------------------------------------------------------
+-- Property scanning
+------------------------------------------------------------------------
+local PROPS = {
+    Sound           = { "SoundId" },
+    ImageLabel      = { "Image" },
+    ImageButton     = { "Image", "HoverImage", "PressedImage" },
+    Decal           = { "Texture" },
+    Texture         = { "Texture" },
+    MeshPart        = { "TextureID", "MeshId" },
+    SpecialMesh     = { "MeshId", "TextureId" },
+    FileMesh        = { "MeshId", "TextureId" },
+    ParticleEmitter = { "Texture" },
+    Beam            = { "Texture" },
+    Trail           = { "Texture" },
+    Sky             = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp", "SunTextureId", "MoonTextureId" },
+    MaterialVariant = { "ColorMap" },
+    SurfaceAppearance = { "ColorMap" },
+    TerrainDetail   = { "ColorMap" },
+}
+local TEXT = { TextLabel = true, TextButton = true, TextBox = true }
+
+local function idOf(str)
+    if type(str) ~= "string" or str == "" then return nil end
+    return str:match("rbxassetid://(%d+)") or str:match("[?&]id=(%d+)") or str:match("^(%d+)$")
+end
+
+local function setProp(obj, prop, value)
+    if pcall(function() obj[prop] = value end) then return end
+    if sethiddenproperty then pcall(sethiddenproperty, obj, prop, value) end
+end
+
+local swapped = 0
+local function applyProp(obj, prop)
+    local ok, cur = pcall(function() return obj[prop] end)
+    if not ok then return end
+    local id = idOf(cur)
+    local new = id and MAP[id]
+    if new ~= nil and new ~= cur then
+        setProp(obj, prop, new)
+        swapped += 1
+        if swapped <= 3 then log("swapped " .. obj.ClassName .. "." .. prop) end
+    end
+end
+
+local hooked = setmetatable({}, { __mode = "k" })
+
+local function handle(obj)
+    local props = PROPS[obj.ClassName]
+    if props then
+        for _, p in ipairs(props) do applyProp(obj, p) end
+        if not hooked[obj] then
+            hooked[obj] = true
+            for _, p in ipairs(props) do
+                pcall(function()
+                    obj:GetPropertyChangedSignal(p):Connect(function() applyProp(obj, p) end)
+                end)
+            end
+        end
+    elseif TEXT[obj.ClassName] and FONT_FAMILY then
+        swapFont(obj)
+        if not hooked[obj] then
+            hooked[obj] = true
+            obj:GetPropertyChangedSignal("FontFace"):Connect(function() swapFont(obj) end)
+        end
+    end
+end
+
+local function scan(root)
+    local ok, list = pcall(root.GetDescendants, root)
+    if not ok then return end
+    for _, obj in ipairs(list) do pcall(handle, obj) end
+    root.DescendantAdded:Connect(function(obj)
+        task.defer(pcall, handle, obj)
+    end)
+end
+
+scan(game)
+pcall(scan, game:GetService("CoreGui"))
+pcall(scan, game:GetService("MaterialService"))
+log("objects swapped: " .. swapped)
+
+-- AUTO-FIND: if the known ID isn't used, find the arena texture ourselves
+local CUSTOM = MAP["7658055825"]
+local function autoFind()
+    if not CUSTOM or CUSTOM == "" then return end
+    local counts = {}
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        local prop = (obj:IsA("Texture") or obj:IsA("Decal")) and "Texture"
+            or (obj:IsA("MaterialVariant") and "ColorMap") or nil
+        if prop then
+            local ok, cur = pcall(function() return obj[prop] end)
+            local id = ok and idOf(cur)
+            if id and not MAP[id] then counts[id] = (counts[id] or 0) + 1 end
+        end
+    end
+    pcall(function()
+        for _, mv in ipairs(game:GetService("MaterialService"):GetDescendants()) do
+            if mv:IsA("MaterialVariant") then
+                local id = idOf(mv.ColorMap)
+                if id and not MAP[id] then counts[id] = (counts[id] or 0) + 50 end
+            end
+        end
+    end)
+    local bestId, best = nil, 0
+    for id, n in pairs(counts) do if n > best then bestId, best = id, n end end
+    if bestId then
+        MAP[bestId] = CUSTOM
+        log("found arena ID: " .. bestId .. " (used " .. best .. "x)")
+        for _, obj in ipairs(game:GetDescendants()) do pcall(handle, obj) end
+        pcall(function()
+            for _, obj in ipairs(game:GetService("MaterialService"):GetDescendants()) do pcall(handle, obj) end
+        end)
+        log("objects swapped now: " .. swapped)
+    else
+        log("no map textures found yet - run again inside a match")
+    end
+end
+if swapped == 0 then
+    log("old ID not used - searching the map...")
+    autoFind()
+end
+task.delay(10, function() log("after 10s, total swapped: " .. swapped) end)
+
+print(("[Enchanted] loaded - %d asset IDs mapped, fonts: %s"):format(
+    (function() local n = 0 for _ in pairs(MAP) do n += 1 end return n end)(),
+    FONT_FAMILY and "on" or "off"))
+
+------------------------------------------------------------------------
+-- Skybox
+------------------------------------------------------------------------
+do
+-- Put the raw links to your 6 images here
+local BASE = "https://raw.githubusercontent.com/hectorshabaana-stack/ZenSky/main/"
+local FACES = {
+    SkyboxUp = BASE .. "SkyUp.png",
+    SkyboxDn = BASE .. "SkyUp-1.png",
+    SkyboxLf = BASE .. "SkyLf.png",
+    SkyboxRt = BASE .. "SkyRt.png",
+    SkyboxFt = BASE .. "SkyFt.png",
+    SkyboxBk = BASE .. "SkyBk.png",
+}
+
+local HIDE_SUN_MOON = true
+
+------------------------------------------------------------------------
+local Lighting = game:GetService("Lighting")
+local FOLDER = "EnchantedSky"
+local getasset = getcustomasset or getsynasset
+assert(getasset and writefile and isfile, "Your executor needs getcustomasset + writefile + isfile")
+if makefolder and isfolder and not isfolder(FOLDER) then makefolder(FOLDER) end
+
+local ASSETS = {}
+for prop, url in pairs(FACES) do
+    local path = FOLDER .. "/" .. prop .. ".png"
+    local ok, data = pcall(game.HttpGet, game, url)
+    if ok and data and #data > 100 and not data:find("404: Not Found") then
+        writefile(path, data)
+    elseif not isfile(path) then
+        warn("[Skybox] couldn't download " .. url)
+    end
+    if isfile(path) then
+        local s, a = pcall(getasset, path)
+        if s then ASSETS[prop] = a end
+    end
+end
+
+local busy = {}
+local function apply(sky)
+    if busy[sky] then return end
+    busy[sky] = true
+    for prop, asset in pairs(ASSETS) do
+        if sky[prop] ~= asset then pcall(function() sky[prop] = asset end) end
+    end
+    if HIDE_SUN_MOON then
+        pcall(function() sky.SunAngularSize = 0; sky.MoonAngularSize = 0 end)
+    end
+    pcall(function() sky.CelestialBodiesShown = not HIDE_SUN_MOON end)
+    busy[sky] = nil
+end
+
+local function hook(sky)
+    apply(sky)
+    for prop in pairs(ASSETS) do
+        sky:GetPropertyChangedSignal(prop):Connect(function() apply(sky) end)
+    end
+end
+
+local found = false
+for _, obj in ipairs(Lighting:GetDescendants()) do
+    if obj:IsA("Sky") then hook(obj); found = true end
+end
+if not found then
+    local sky = Instance.new("Sky")
+    sky.Parent = Lighting
+    hook(sky)
+end
+Lighting.DescendantAdded:Connect(function(obj)
+    if obj:IsA("Sky") then task.defer(hook, obj) end
+end)
+
+local n = 0 for _ in pairs(ASSETS) do n += 1 end
+print(("[Skybox] loaded %d/6 faces"):format(n)); pcall(log, ("sky loaded %d/6 faces"):format(n))
+
+end
